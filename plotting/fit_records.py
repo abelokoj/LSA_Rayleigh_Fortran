@@ -2,7 +2,7 @@
 
 The sweep writes one record per case, holding time, interface mode amplitude and mean radius. This reads those records and reports, for each case, the fitted growth rate over a window, the coefficient of determination, the drift of the mean radius, and the departure from the inviscid and viscous predictions. It reads plain text only, so it runs on a login node or a workstation without the plotfiles and without yt.
 
-The window matters more than anything else in this file. A fit over the whole record includes the startup transient and returns a substantial underestimate, so the default excludes the first half of the linear part of the record (transient.DEFAULT_KEEP, shared with every other script that fits a rate) and the value of t_min actually used is reported alongside every rate. Where a record is short, as in the amplitude sweep, the fraction retained is the same but the absolute window is shorter. When no sound window exists the fallback taken is printed beneath the table rather than applied silently.
+Of all the choices in this file, the fitting window has the largest effect on the rate. A fit over the whole record includes the startup transient and returns a substantial underestimate, so the default excludes the first half of the linear part of the record (transient.DEFAULT_KEEP, shared with every other script that fits a rate) and the value of t_min actually used is reported alongside every rate. Where a record is short, as in the amplitude sweep, the fraction retained is the same but the absolute window is shorter. When no sound window exists the fallback taken is printed beneath the table rather than applied silently.
 
 Usage, from the working directory:
 
@@ -140,7 +140,7 @@ def main(argv=None):
         window = (t >= t_min) & (t <= t_hi)
         sigma, r2, n = fit(t[window], a[window], t_min)
 
-        # Corrected for the transient still present at the end of the linear window. Where the amplitude leaves the linear range before the transient decays, no window is clean and this extrapolation is the only defensible estimate; it is reported alongside the direct fit rather than in place of it.
+        # Rate extrapolated to the end of the start-up transient (transient.assess). It is used when the amplitude leaves the linear range before the transient has decayed, so that no window is free of it; the extrapolation then depends on the assumed exponential decay of the transient, and is reported next to the direct fit, which is not replaced.
         verdict = transient.assess(t, a, r0=args.r0, bound=bound)
         sigma_corrected = verdict.get("sigma_inf", float("nan"))
 
