@@ -120,6 +120,8 @@ for j, (lab, k) in enumerate((("sw040_16", 0.4), ("sw050_16", 0.5), ("sw060_16",
         out[name] = (fit, al, peak, rms)
     fit, al, peak, rms = out["wall"]; fu = out["unbounded"][0]
     ph = np.exp(-1j * np.angle(al))           # rotate so that the fitted theory is real
+    if (fit[np.argmin(np.abs(r - 1.0))] * ph).real < 0:
+        ph = -ph                              # same sign in every column: u_r > 0 at the interface
     # u_z is a quarter period out of phase with u_r (u_z = i W), so its panel shows the imaginary part
     for i, (dat, th_w, th_u, nm, q) in enumerate(((pr, fit[:nx], fu[:nx], r"$\hat u_r$", 1.0), (pz, fit[nx:], fu[nx:], r"$\hat u_z / i$", 1j))):
         a = ax[i, j]

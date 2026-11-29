@@ -95,21 +95,23 @@ def figure_dispersion(rows, outdir):
     ax.plot(x, inv, "k--", lw=1.0, label="Rayleigh (inviscid)")
     ax.plot(x, vex, "k-", lw=1.0,
             label=rf"Chandrasekhar (viscous, Oh $= {MU:g}$)")
+    efolds = np.array([rows[c]["efolds"] for c in SWEEP])
     for key, label, mk in series:
         y = np.array([rows[c][key] for c in SWEEP])
         ax.plot(kr, y, mk, ms=4.5, mfc="none", mew=0.9, label=label)
-        bx.plot(kr, 100.0 * (y / visc - 1.0), mk + "-", ms=4.5, mfc="none",
-                mew=0.9, lw=0.7)
+        use = efolds >= 1.0 if key == "dmd_rankscan_median" else np.ones(len(y), bool)  # velocity rates from windows under one e-fold are not used (Table 3)
+        bx.plot(kr[use], 100.0 * (y[use] / visc[use] - 1.0), mk + "-", ms=4.5,
+                mfc="none", mew=0.9, lw=0.7)
     ax.set_xlim(0.0, 1.0)
     ax.set_ylim(0.0, 0.36)
-    ax.set_ylabel(r"growth rate $\sigma\, t_c$")
+    ax.set_ylabel(r"growth rate $s\, t_\sigma$")
     ax.legend(frameon=False, loc="lower center")
     cm_both(ax)
 
     bx.axhline(0.0, color="k", lw=0.7)
     bx.set_xlim(0.0, 1.0)
-    bx.set_ylim(-3.0, 11.0)
-    bx.set_xlabel(r"wavenumber $k r_0$")
+    bx.set_ylim(-2.0, 2.0)
+    bx.set_xlabel(r"wavenumber $x = kR_0$")
     bx.set_ylabel(r"departure (%)")
     cm_both(bx)
     fig.tight_layout()
